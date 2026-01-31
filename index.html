@@ -1,0 +1,2041 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Earth - Intelligent Environmental Monitoring</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --space-black: #0a0e17;
+            --space-blue: #1a2332;
+            --cyber-blue: #00d9ff;
+            --nature-green: #00ff88;
+            --warning-amber: #ffaa00;
+            --danger-red: #ff3366;
+            --text-primary: #e8edf4;
+            --text-secondary: #8b95a8;
+            --glass-bg: rgba(26, 35, 50, 0.6);
+            --glass-border: rgba(0, 217, 255, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--space-black);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Animated Background */
+        .cosmic-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(ellipse at top, rgba(0, 217, 255, 0.15), transparent 50%),
+                radial-gradient(ellipse at bottom right, rgba(0, 255, 136, 0.1), transparent 50%),
+                var(--space-black);
+            z-index: -1;
+            animation: cosmic-pulse 20s ease-in-out infinite;
+        }
+
+        @keyframes cosmic-pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Header */
+        .header {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 1.5rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--cyber-blue), var(--nature-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: glow-pulse 3s ease-in-out infinite;
+        }
+
+        @keyframes glow-pulse {
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(0, 217, 255, 0.5)); }
+            50% { filter: drop-shadow(0 0 20px rgba(0, 255, 136, 0.7)); }
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--cyber-blue), var(--nature-green));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            animation: rotate-globe 10s linear infinite;
+        }
+
+        @keyframes rotate-globe {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .location-selector {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            padding: 0.6rem 1.2rem;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .location-selector:hover {
+            border-color: var(--cyber-blue);
+            box-shadow: 0 0 20px rgba(0, 217, 255, 0.3);
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            background: var(--space-blue);
+            padding: 0.5rem;
+            border-radius: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 0.6rem 1.2rem;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .nav-tab:hover {
+            color: var(--cyber-blue);
+            background: rgba(0, 217, 255, 0.1);
+        }
+
+        .nav-tab.active {
+            background: var(--cyber-blue);
+            color: var(--space-black);
+            font-weight: 600;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Glass Card */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.6s ease-out backwards;
+        }
+
+        .glass-card:hover {
+            border-color: var(--cyber-blue);
+            box-shadow: 0 8px 32px rgba(0, 217, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Grid Layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Hero Weather Card */
+        .hero-weather {
+            background: linear-gradient(135deg, var(--space-blue) 0%, rgba(0, 217, 255, 0.1) 100%);
+            border: 2px solid var(--cyber-blue);
+            padding: 2.5rem;
+            border-radius: 24px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .hero-weather::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle, rgba(0, 217, 255, 0.2), transparent 70%);
+            animation: float 8s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-20px, 20px); }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .temperature {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 5rem;
+            font-weight: 900;
+            line-height: 1;
+            background: linear-gradient(135deg, var(--cyber-blue), var(--nature-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .weather-description {
+            font-size: 1.5rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+
+        .weather-stats {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-top: 1.5rem;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0, 217, 255, 0.1);
+            border-radius: 10px;
+            font-size: 1.2rem;
+        }
+
+        .stat-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        /* Timeline Scroller */
+        .timeline-scroller {
+            display: flex;
+            gap: 1rem;
+            overflow-x: auto;
+            padding: 1rem 0;
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: var(--cyber-blue) var(--space-blue);
+        }
+
+        .timeline-scroller::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .timeline-scroller::-webkit-scrollbar-track {
+            background: var(--space-blue);
+            border-radius: 4px;
+        }
+
+        .timeline-scroller::-webkit-scrollbar-thumb {
+            background: var(--cyber-blue);
+            border-radius: 4px;
+        }
+
+        .timeline-item {
+            min-width: 120px;
+            background: var(--space-blue);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .timeline-item:hover {
+            border-color: var(--cyber-blue);
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0, 217, 255, 0.3);
+        }
+
+        .timeline-time {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--cyber-blue);
+        }
+
+        .timeline-icon {
+            font-size: 2rem;
+            margin: 0.5rem 0;
+        }
+
+        .timeline-temp {
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        /* Health Risk Indicator */
+        .health-risk {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.5rem;
+            background: var(--glass-bg);
+            border-radius: 16px;
+            border-left: 4px solid var(--nature-green);
+            margin-bottom: 1.5rem;
+        }
+
+        .health-risk.warning {
+            border-left-color: var(--warning-amber);
+        }
+
+        .health-risk.danger {
+            border-left-color: var(--danger-red);
+        }
+
+        .risk-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .risk-badge.safe {
+            background: rgba(0, 255, 136, 0.2);
+            color: var(--nature-green);
+        }
+
+        .risk-badge.warning {
+            background: rgba(255, 170, 0, 0.2);
+            color: var(--warning-amber);
+        }
+
+        .risk-badge.danger {
+            background: rgba(255, 51, 102, 0.2);
+            color: var(--danger-red);
+        }
+
+        /* AQI Gauge */
+        .aqi-gauge {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin: 0 auto;
+        }
+
+        .gauge-bg {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                var(--nature-green) 0deg 72deg,
+                var(--warning-amber) 72deg 144deg,
+                var(--danger-red) 144deg 216deg,
+                #8b00ff 216deg 288deg,
+                #660000 288deg 360deg
+            );
+            padding: 10px;
+            position: relative;
+        }
+
+        .gauge-inner {
+            width: 100%;
+            height: 100%;
+            background: var(--space-blue);
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gauge-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            line-height: 1;
+        }
+
+        .gauge-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.3rem;
+        }
+
+        /* Chart Container */
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-top: 1rem;
+        }
+
+        /* Moon Phase */
+        .moon-phase {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #f4f4f4, #e0e0e0);
+            border-radius: 50%;
+            position: relative;
+            box-shadow: 
+                0 0 20px rgba(255, 255, 255, 0.3),
+                inset 0 0 30px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .moon-phase:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        .moon-shadow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--space-black);
+            border-radius: 50%;
+            transition: all 0.5s ease;
+        }
+
+        /* Alert Banner */
+        .alert-banner {
+            background: linear-gradient(135deg, rgba(255, 170, 0, 0.2), rgba(255, 51, 102, 0.2));
+            border: 1px solid var(--warning-amber);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 170, 0, 0.3); }
+            50% { box-shadow: 0 0 20px rgba(255, 170, 0, 0.6); }
+        }
+
+        .alert-icon {
+            font-size: 1.8rem;
+        }
+
+        /* Section Headers */
+        .section-header {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .section-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--cyber-blue), var(--nature-green));
+            border-radius: 10px;
+            font-size: 1.3rem;
+        }
+
+        /* Safe Hours Timeline */
+        .safe-hours {
+            display: flex;
+            height: 60px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .hour-block {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+            border-right: 1px solid var(--space-black);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .hour-block:hover {
+            transform: scaleY(1.1);
+            z-index: 10;
+        }
+
+        .hour-block.safe {
+            background: var(--nature-green);
+            color: var(--space-black);
+        }
+
+        .hour-block.moderate {
+            background: var(--warning-amber);
+            color: var(--space-black);
+        }
+
+        .hour-block.danger {
+            background: var(--danger-red);
+            color: white;
+        }
+
+        /* Loading */
+        .loading {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--space-blue);
+            border-top: 4px solid var(--cyber-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .temperature {
+                font-size: 3.5rem;
+            }
+
+            .weather-stats {
+                gap: 1rem;
+            }
+
+            .section-header {
+                font-size: 1.4rem;
+            }
+
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card Title */
+        .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .card-title-icon {
+            font-size: 1.3rem;
+        }
+
+        /* Anomaly Badge */
+        .anomaly-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.3rem 0.8rem;
+            background: rgba(255, 51, 102, 0.2);
+            border: 1px solid var(--danger-red);
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--danger-red);
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--space-blue);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--cyber-blue), var(--nature-green));
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* Weather Icon Animation */
+        @keyframes weather-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .weather-icon-animated {
+            animation: weather-float 3s ease-in-out infinite;
+        }
+
+        /* Insight Card */
+        .insight-card {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.1), rgba(0, 255, 136, 0.05));
+            border: 1px solid var(--cyber-blue);
+            border-radius: 16px;
+            padding: 1.5rem;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+
+        .insight-card::before {
+            content: '💡';
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            font-size: 4rem;
+            opacity: 0.1;
+        }
+
+        .insight-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Golden Hour */
+        .golden-hour {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: linear-gradient(135deg, rgba(255, 170, 0, 0.2), rgba(255, 136, 0, 0.1));
+            border-radius: 12px;
+            border-left: 4px solid var(--warning-amber);
+        }
+
+        .golden-icon {
+            font-size: 2.5rem;
+        }
+
+        .golden-time {
+            flex: 1;
+        }
+
+        .time-value {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--warning-amber);
+        }
+
+        /* Star Map */
+        .star-map {
+            width: 100%;
+            height: 400px;
+            background: radial-gradient(circle at center, #1a2332 0%, #0a0e17 100%);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .constellation {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .star-point {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+        }
+
+        /* Location Tabs */
+        .location-tabs {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            padding: 0.5rem 0;
+            margin-bottom: 1rem;
+        }
+
+        .location-tab {
+            padding: 0.6rem 1.2rem;
+            background: var(--space-blue);
+            border: 1px solid var(--glass-border);
+            border-radius: 10px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .location-tab:hover {
+            border-color: var(--cyber-blue);
+        }
+
+        .location-tab.active {
+            background: var(--cyber-blue);
+            color: var(--space-black);
+            border-color: var(--cyber-blue);
+        }
+
+        /* City Compare */
+        .city-compare {
+            text-align: center;
+            padding: 1.5rem;
+            background: var(--space-blue);
+            border-radius: 12px;
+        }
+
+        .city-name {
+            font-weight: 600;
+            font-size: 1.2rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .city-aqi {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 900;
+        }
+
+        /* Particle Effect */
+        .particle {
+            position: absolute;
+            pointer-events: none;
+            background: var(--cyber-blue);
+            border-radius: 50%;
+            opacity: 0;
+            animation: particle-float 3s ease-out forwards;
+        }
+
+        @keyframes particle-float {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--space-blue);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--cyber-blue);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--nature-green);
+        }
+
+        /* Data Quality Indicator */
+        .data-quality {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.2rem 0.6rem;
+            background: rgba(0, 255, 136, 0.1);
+            border-radius: 12px;
+            font-size: 0.75rem;
+            color: var(--nature-green);
+        }
+
+        /* Tooltip */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip-text {
+            visibility: hidden;
+            position: absolute;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--space-blue);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 100;
+            border: 1px solid var(--cyber-blue);
+        }
+
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="cosmic-bg"></div>
+    <div class="stars" id="starsContainer"></div>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        // ============================================
+        // MOCK DATA & API SERVICES
+        // ============================================
+
+        const mockWeatherData = {
+            current: {
+                temp: 28,
+                feelsLike: 32,
+                condition: "Partly Cloudy",
+                humidity: 75,
+                windSpeed: 12,
+                uvIndex: 7,
+                pressure: 1013,
+                visibility: 10,
+                dewPoint: 22,
+                cloudCover: 45
+            },
+            hourly: [
+                { time: "Now", temp: 28, icon: "🌤️", condition: "Partly Cloudy", rain: 10 },
+                { time: "14:00", temp: 29, icon: "☀️", condition: "Sunny", rain: 5 },
+                { time: "15:00", temp: 30, icon: "☀️", condition: "Sunny", rain: 0 },
+                { time: "16:00", temp: 29, icon: "🌤️", condition: "Partly Cloudy", rain: 15 },
+                { time: "17:00", temp: 27, icon: "⛅", condition: "Cloudy", rain: 25 },
+                { time: "18:00", temp: 26, icon: "🌧️", condition: "Light Rain", rain: 60 },
+                { time: "19:00", temp: 25, icon: "🌧️", condition: "Rain", rain: 80 },
+                { time: "20:00", temp: 24, icon: "⛈️", condition: "Thunderstorm", rain: 90 },
+            ],
+            daily: [
+                { day: "Today", high: 30, low: 24, icon: "⛈️", rain: 70 },
+                { day: "Tomorrow", high: 31, low: 25, icon: "🌤️", rain: 30 },
+                { day: "Wed", high: 32, low: 26, icon: "☀️", rain: 10 },
+                { day: "Thu", high: 33, low: 27, icon: "☀️", rain: 5 },
+                { day: "Fri", high: 31, low: 25, icon: "⛅", rain: 40 },
+                { day: "Sat", high: 29, low: 24, icon: "🌧️", rain: 65 },
+                { day: "Sun", high: 28, low: 23, icon: "🌧️", rain: 75 },
+            ]
+        };
+
+        const mockAQIData = {
+            aqi: 72,
+            category: "Moderate",
+            pollutants: {
+                pm25: 35,
+                pm10: 58,
+                o3: 42,
+                no2: 28,
+                so2: 15,
+                co: 0.6
+            },
+            healthAdvice: "Air quality is acceptable for most people. Unusually sensitive people should consider reducing prolonged outdoor exertion."
+        };
+
+        const mockAstronomyData = {
+            moonPhase: "Waxing Gibbous",
+            moonIllumination: 78,
+            sunrise: "05:42",
+            sunset: "18:23",
+            moonrise: "16:45",
+            moonset: "04:12",
+            goldenHourStart: "17:48",
+            goldenHourEnd: "18:23",
+            blueHourStart: "18:23",
+            blueHourEnd: "18:58"
+        };
+
+        // Weather Analysis Engine
+        class WeatherAnalyzer {
+            static getHumanPerceptionIndex(temp, humidity, windSpeed, uvIndex) {
+                let perception = "";
+                let comfortScore = 100;
+
+                // Temperature comfort
+                if (temp < 10) {
+                    perception = "Sangat Dingin ❄️";
+                    comfortScore -= 40;
+                } else if (temp < 18) {
+                    perception = "Dingin 🧊";
+                    comfortScore -= 20;
+                } else if (temp < 25) {
+                    perception = "Nyaman 😊";
+                } else if (temp < 30) {
+                    perception = "Hangat ☀️";
+                    comfortScore -= 10;
+                } else if (temp < 35) {
+                    perception = "Panas 🔥";
+                    comfortScore -= 30;
+                } else {
+                    perception = "Sangat Panas 🌡️";
+                    comfortScore -= 50;
+                }
+
+                // Humidity adjustment
+                if (humidity > 80) {
+                    perception += " & Lembap";
+                    comfortScore -= 15;
+                } else if (humidity < 30) {
+                    perception += " & Kering";
+                    comfortScore -= 10;
+                }
+
+                // Wind adjustment
+                if (windSpeed > 30) {
+                    perception += " dengan Angin Kencang 💨";
+                    comfortScore -= 20;
+                }
+
+                // UV warning
+                if (uvIndex > 7) {
+                    perception += " ⚠️ UV Tinggi!";
+                    comfortScore -= 15;
+                }
+
+                return { perception, comfortScore: Math.max(0, comfortScore) };
+            }
+
+            static getHealthRiskLevel(aqi, temp, uvIndex) {
+                let riskLevel = "safe";
+                let message = "Aman untuk aktivitas outdoor";
+                
+                if (aqi > 150 || temp > 35 || uvIndex > 9) {
+                    riskLevel = "danger";
+                    message = "Hindari aktivitas outdoor yang berat";
+                } else if (aqi > 100 || temp > 32 || uvIndex > 7) {
+                    riskLevel = "warning";
+                    message = "Batasi aktivitas outdoor yang intens";
+                }
+
+                return { riskLevel, message };
+            }
+
+            static getSafeHours(hourlyData, aqiData) {
+                return hourlyData.map(hour => {
+                    const temp = hour.temp;
+                    const rain = hour.rain;
+                    const aqi = aqiData.aqi;
+
+                    if (rain > 70 || aqi > 150 || temp > 35) {
+                        return { ...hour, safety: "danger" };
+                    } else if (rain > 30 || aqi > 100 || temp > 32) {
+                        return { ...hour, safety: "moderate" };
+                    }
+                    return { ...hour, safety: "safe" };
+                });
+            }
+
+            static detectAnomalies(current, historical) {
+                const anomalies = [];
+                
+                if (Math.abs(current.temp - historical.avgTemp) > 5) {
+                    anomalies.push({
+                        type: "temperature",
+                        message: `Suhu ${current.temp > historical.avgTemp ? 'lebih tinggi' : 'lebih rendah'} ${Math.abs(current.temp - historical.avgTemp).toFixed(1)}°C dari rata-rata`
+                    });
+                }
+
+                if (current.uvIndex > 10) {
+                    anomalies.push({
+                        type: "uv",
+                        message: "UV Index ekstrem - hindari paparan langsung"
+                    });
+                }
+
+                if (current.windSpeed > 40) {
+                    anomalies.push({
+                        type: "wind",
+                        message: "Angin kencang tidak normal terdeteksi"
+                    });
+                }
+
+                return anomalies;
+            }
+
+            static getWeeklyInsight(dailyData) {
+                const temps = dailyData.map(d => d.high);
+                const avgTemp = temps.reduce((a, b) => a + b, 0) / temps.length;
+                const maxTemp = Math.max(...temps);
+                const minTemp = Math.min(...dailyData.map(d => d.low));
+                const rainyDays = dailyData.filter(d => d.rain > 50).length;
+
+                let insight = "";
+                if (rainyDays >= 4) {
+                    insight = `Minggu ini cenderung hujan dengan ${rainyDays} hari berpotensi hujan. `;
+                }
+                insight += `Suhu rata-rata ${avgTemp.toFixed(1)}°C, dengan puncak ${maxTemp}°C. `;
+                
+                if (maxTemp - minTemp > 10) {
+                    insight += "Perubahan suhu cukup signifikan - siapkan pakaian yang fleksibel.";
+                }
+
+                return insight;
+            }
+        }
+
+        // ============================================
+        // MAIN APP COMPONENT
+        // ============================================
+
+        function SmartEarthApp() {
+            const [activeTab, setActiveTab] = useState('overview');
+            const [currentLocation, setCurrentLocation] = useState('Balikpapan');
+            const [weatherData] = useState(mockWeatherData);
+            const [aqiData] = useState(mockAQIData);
+            const [astronomyData] = useState(mockAstronomyData);
+            const [monitoredLocations] = useState(['Balikpapan', 'Jakarta', 'Surabaya']);
+
+            // Initialize stars
+            useEffect(() => {
+                const container = document.getElementById('starsContainer');
+                if (container) {
+                    // Clear existing stars
+                    container.innerHTML = '';
+                    
+                    for (let i = 0; i < 100; i++) {
+                        const star = document.createElement('div');
+                        star.className = 'star';
+                        star.style.width = Math.random() * 3 + 'px';
+                        star.style.height = star.style.width;
+                        star.style.left = Math.random() * 100 + '%';
+                        star.style.top = Math.random() * 100 + '%';
+                        star.style.animationDelay = Math.random() * 3 + 's';
+                        container.appendChild(star);
+                    }
+                }
+            }, []);
+
+            const renderContent = () => {
+                switch(activeTab) {
+                    case 'overview':
+                        return <OverviewTab 
+                            weather={weatherData} 
+                            aqi={aqiData} 
+                            astronomy={astronomyData}
+                            location={currentLocation}
+                        />;
+                    case 'pollution':
+                        return <PollutionTab aqi={aqiData} weather={weatherData} />;
+                    case 'astronomy':
+                        return <AstronomyTab astronomy={astronomyData} />;
+                    case 'analysis':
+                        return <AnalysisTab weather={weatherData} aqi={aqiData} />;
+                    case 'monitor':
+                        return <MultiLocationTab locations={monitoredLocations} />;
+                    default:
+                        return <OverviewTab weather={weatherData} aqi={aqiData} astronomy={astronomyData} location={currentLocation} />;
+                }
+            };
+
+            return (
+                <>
+                    <header className="header">
+                        <div className="header-content">
+                            <div className="logo">
+                                <div className="logo-icon">🌍</div>
+                                Smart Earth
+                            </div>
+                            
+                            <div className="location-selector">
+                                📍 {currentLocation}
+                            </div>
+
+                            <nav className="nav-tabs">
+                                <button 
+                                    className={`nav-tab ${activeTab === 'overview' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('overview')}
+                                >
+                                    Overview
+                                </button>
+                                <button 
+                                    className={`nav-tab ${activeTab === 'pollution' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('pollution')}
+                                >
+                                    Polusi
+                                </button>
+                                <button 
+                                    className={`nav-tab ${activeTab === 'astronomy' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('astronomy')}
+                                >
+                                    Astronomi
+                                </button>
+                                <button 
+                                    className={`nav-tab ${activeTab === 'analysis' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('analysis')}
+                                >
+                                    Analisis
+                                </button>
+                                <button 
+                                    className={`nav-tab ${activeTab === 'monitor' ? 'active' : ''}`}
+                                    onClick={() => setActiveTab('monitor')}
+                                >
+                                    Monitor
+                                </button>
+                            </nav>
+                        </div>
+                    </header>
+
+                    <main className="container">
+                        {renderContent()}
+                    </main>
+                </>
+            );
+        }
+
+        // ============================================
+        // TAB COMPONENTS
+        // ============================================
+
+        function OverviewTab({ weather, aqi, astronomy, location }) {
+            const perception = WeatherAnalyzer.getHumanPerceptionIndex(
+                weather.current.temp,
+                weather.current.humidity,
+                weather.current.windSpeed,
+                weather.current.uvIndex
+            );
+
+            const healthRisk = WeatherAnalyzer.getHealthRiskLevel(
+                aqi.aqi,
+                weather.current.temp,
+                weather.current.uvIndex
+            );
+
+            const safeHours = WeatherAnalyzer.getSafeHours(weather.hourly, aqi);
+
+            return (
+                <>
+                    <div className="hero-weather">
+                        <div className="hero-content">
+                            <div className="temperature weather-icon-animated">
+                                {weather.current.temp}°
+                            </div>
+                            <div className="weather-description">
+                                {weather.current.condition} • {perception.perception}
+                            </div>
+                            
+                            <div className="weather-stats">
+                                <div className="stat-item">
+                                    <div className="stat-icon">💧</div>
+                                    <div>
+                                        <div className="stat-value">{weather.current.humidity}%</div>
+                                        <div className="stat-label">Kelembapan</div>
+                                    </div>
+                                </div>
+                                <div className="stat-item">
+                                    <div className="stat-icon">💨</div>
+                                    <div>
+                                        <div className="stat-value">{weather.current.windSpeed} km/h</div>
+                                        <div className="stat-label">Angin</div>
+                                    </div>
+                                </div>
+                                <div className="stat-item">
+                                    <div className="stat-icon">☀️</div>
+                                    <div>
+                                        <div className="stat-value">{weather.current.uvIndex}</div>
+                                        <div className="stat-label">UV Index</div>
+                                    </div>
+                                </div>
+                                <div className="stat-item">
+                                    <div className="stat-icon">👁️</div>
+                                    <div>
+                                        <div className="stat-value">{weather.current.visibility} km</div>
+                                        <div className="stat-label">Jarak Pandang</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className={`health-risk ${healthRisk.riskLevel}`}>
+                        <div>
+                            <h3 style={{marginBottom: '0.5rem'}}>Status Kesehatan Outdoor</h3>
+                            <p>{healthRisk.message}</p>
+                        </div>
+                        <div className={`risk-badge ${healthRisk.riskLevel}`}>
+                            {healthRisk.riskLevel === 'safe' && '⚪ Aman'}
+                            {healthRisk.riskLevel === 'warning' && '🟡 Waspada'}
+                            {healthRisk.riskLevel === 'danger' && '🔴 Berbahaya'}
+                        </div>
+                    </div>
+
+                    <div className="glass-card" style={{animationDelay: '0.1s'}}>
+                        <div className="card-title">
+                            <span className="card-title-icon">⏰</span>
+                            Timeline Cuaca Hari Ini
+                        </div>
+                        <div className="timeline-scroller">
+                            {weather.hourly.map((hour, index) => (
+                                <div key={index} className="timeline-item">
+                                    <div className="timeline-time">{hour.time}</div>
+                                    <div className="timeline-icon weather-icon-animated">{hour.icon}</div>
+                                    <div className="timeline-temp">{hour.temp}°</div>
+                                    <div style={{fontSize: '0.75rem', color: 'var(--text-secondary)'}}>
+                                        {hour.condition}
+                                    </div>
+                                    <div style={{fontSize: '0.7rem', color: 'var(--cyber-blue)', marginTop: '0.3rem'}}>
+                                        💧 {hour.rain}%
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="glass-card" style={{animationDelay: '0.2s'}}>
+                        <div className="card-title">
+                            <span className="card-title-icon">🏃</span>
+                            Jam Aman Aktivitas Outdoor
+                        </div>
+                        <div className="safe-hours">
+                            {safeHours.map((hour, index) => (
+                                <div 
+                                    key={index} 
+                                    className={`hour-block ${hour.safety}`}
+                                    title={`${hour.time}: ${hour.condition} - ${hour.temp}°C`}
+                                >
+                                    {hour.time.includes(':') ? hour.time.split(':')[0] : hour.time}
+                                </div>
+                            ))}
+                        </div>
+                        <div style={{marginTop: '1rem', fontSize: '0.85rem', color: 'var(--text-secondary)'}}>
+                            🟢 Aman  🟡 Sedang  🔴 Berbahaya
+                        </div>
+                    </div>
+
+                    <div className="grid-3">
+                        <div className="glass-card" style={{animationDelay: '0.3s'}}>
+                            <div className="card-title">
+                                <span className="card-title-icon">🌫️</span>
+                                Kualitas Udara
+                            </div>
+                            <div className="aqi-gauge">
+                                <div className="gauge-bg">
+                                    <div className="gauge-inner">
+                                        <div className="gauge-value" style={{
+                                            color: aqi.aqi <= 50 ? 'var(--nature-green)' : 
+                                                   aqi.aqi <= 100 ? 'var(--warning-amber)' : 
+                                                   'var(--danger-red)'
+                                        }}>
+                                            {aqi.aqi}
+                                        </div>
+                                        <div className="gauge-label">AQI</div>
+                                        <div style={{fontSize: '0.9rem', marginTop: '0.3rem'}}>
+                                            {aqi.category}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="glass-card" style={{animationDelay: '0.4s'}}>
+                            <div className="card-title">
+                                <span className="card-title-icon">📸</span>
+                                Golden & Blue Hour
+                            </div>
+                            <div className="golden-hour">
+                                <div className="golden-icon">🌅</div>
+                                <div className="golden-time">
+                                    <div style={{fontSize: '0.85rem', color: 'var(--text-secondary)'}}>
+                                        Golden Hour
+                                    </div>
+                                    <div className="time-value">
+                                        {astronomy.goldenHourStart} - {astronomy.goldenHourEnd}
+                                    </div>
+                                </div>
+                            </div>
+                            <div className="golden-hour" style={{marginTop: '1rem'}}>
+                                <div className="golden-icon">🌆</div>
+                                <div className="golden-time">
+                                    <div style={{fontSize: '0.85rem', color: 'var(--text-secondary)'}}>
+                                        Blue Hour
+                                    </div>
+                                    <div className="time-value" style={{color: 'var(--cyber-blue)'}}>
+                                        {astronomy.blueHourStart} - {astronomy.blueHourEnd}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="glass-card" style={{animationDelay: '0.5s'}}>
+                            <div className="card-title">
+                                <span className="card-title-icon">🌙</span>
+                                Fase Bulan
+                            </div>
+                            <MoonPhaseWidget 
+                                phase={astronomy.moonPhase} 
+                                illumination={astronomy.moonIllumination}
+                            />
+                            <div style={{textAlign: 'center', marginTop: '1rem'}}>
+                                <div style={{fontWeight: '600', marginBottom: '0.3rem'}}>
+                                    {astronomy.moonPhase}
+                                </div>
+                                <div style={{fontSize: '0.85rem', color: 'var(--text-secondary)'}}>
+                                    {astronomy.moonIllumination}% terang
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="glass-card" style={{animationDelay: '0.6s'}}>
+                        <div className="card-title">
+                            <span className="card-title-icon">📅</span>
+                            Perkiraan 7 Hari
+                        </div>
+                        <div className="grid-4">
+                            {weather.daily.map((day, index) => (
+                                <div key={index} style={{
+                                    textAlign: 'center',
+                                    padding: '1rem',
+                                    background: 'var(--space-blue)',
+                                    borderRadius: '12px'
+                                }}>
+                                    <div style={{fontWeight: '600', marginBottom: '0.5rem'}}>
+                                        {day.day}
+                                    </div>
+                                    <div style={{fontSize: '2rem', margin: '0.5rem 0'}} className="weather-icon-animated">
+                                        {day.icon}
+                                    </div>
+                                    <div style={{fontSize: '1.2rem', fontWeight: '700'}}>
+                                        {day.high}° / {day.low}°
+                                    </div>
+                                    <div style={{fontSize: '0.75rem', color: 'var(--cyber-blue)', marginTop: '0.3rem'}}>
+                                        💧 {day.rain}%
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </>
+            );
+        }
+
+        function PollutionTab({ aqi, weather }) {
+            const pollutants = [
+                { name: 'PM2.5', value: aqi.pollutants.pm25, unit: 'µg/m³', limit: 35, icon: '💨' },
+                { name: 'PM10', value: aqi.pollutants.pm10, unit: 'µg/m³', limit: 150, icon: '🌫️' },
+                { name: 'O₃', value: aqi.pollutants.o3, unit: 'ppb', limit: 70, icon: '☁️' },
+                { name: 'NO₂', value: aqi.pollutants.no2, unit: 'ppb', limit: 100, icon: '🏭' },
+                { name: 'SO₂', value: aqi.pollutants.so2, unit: 'ppb', limit: 75, icon: '⚗️' },
+                { name: 'CO', value: aqi.pollutants.co, unit: 'ppm', limit: 9, icon: '🚗' }
+            ];
+
+            const cities = [
+                { name: 'Balikpapan', aqi: 72, pm25: 35, status: 'moderate' },
+                { name: 'Jakarta', aqi: 156, pm25: 89, status: 'unhealthy' },
+                { name: 'Surabaya', aqi: 98, pm25: 52, status: 'moderate' }
+            ];
+
+            return (
+                <>
+                    <div className="section-header">
+                        <div className="section-icon">🌫️</div>
+                        Monitoring Polusi Udara
+                    </div>
+
+                    {aqi.aqi > 100 && (
+                        <div className="alert-banner">
+                            <div className="alert-icon">⚠️</div>
+                            <div>
+                                <strong>Peringatan Kualitas Udara</strong>
+                                <p>{aqi.healthAdvice}</p>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="hero-weather" style={{background: 'linear-gradient(135deg, rgba(255, 170, 0, 0.15), rgba(255, 51, 102, 0.1))'}}>
+                        <div className="hero-content">
+                            <div style={{display: 'flex', alignItems: 'center', gap: '2rem', flexWrap: 'wrap'}}>
+                                <div>
+                                    <div style={{fontSize: '1.2rem', color: 'var(--text-secondary)', marginBottom: '0.5rem'}}>
+                                        Air Quality Index
+                                    </div>
+                                    <div className="temperature">{aqi.aqi}</div>
+                                    <div className="weather-description">{aqi.category}</div>
+                                </div>
+                                <div style={{flex: 1}}>
+                                    <div style={{fontSize: '0.95rem', lineHeight: '1.6'}}>
+                                        {aqi.healthAdvice}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="glass-card">
+                        <div className="card-title">
+                            <span className="card-title-icon">🔬</span>
+                            Detail Polutan
+                        </div>
+                        <div className="grid-3">
+                            {pollutants.map((pollutant, index) => (
+                                <div key={index} style={{
+                                    background: 'var(--space-blue)',
+                                    padding: '1.5rem',
+                                    borderRadius: '12px',
+                                    border: `2px solid ${pollutant.value > pollutant.limit ? 'var(--danger-red)' : 'var(--glass-border)'}`
+                                }}>
+                                    <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem'}}>
+                                        <div style={{fontSize: '2rem'}}>{pollutant.icon}</div>
+                                        <div style={{fontSize: '1.8rem', fontWeight: '700', fontFamily: 'Orbitron'}}>
+                                            {pollutant.value}
+                                        </div>
+                                    </div>
+                                    <div style={{fontWeight: '600', marginBottom: '0.3rem'}}>
+                                        {pollutant.name}
+                                    </div>
+                                    <div style={{fontSize: '0.85rem', color: 'var(--text-secondary)'}}>
+                                        {pollutant.unit}
+                                    </div>
+                                    <div className="progress-bar">
+                                        <div className="progress-fill" style={{
+                                            width: `${Math.min((pollutant.value / pollutant.limit) * 100, 100)}%`,
+                                            background: pollutant.value > pollutant.limit ? 'var(--danger-red)' : 'linear-gradient(90deg, var(--nature-green), var(--warning-amber))'
+                                        }}></div>
+                                    </div>
+                                    <div style={{fontSize: '0.75rem', color: 'var(--text-secondary)', marginTop: '0.5rem'}}>
+                                        Batas: {pollutant.limit} {pollutant.unit}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="glass-card">
+                        <div className="card-title">
+                            <span className="card-title-icon">🏙️</span>
+                            Perbandingan Kualitas Udara Antar Kota
+                        </div>
+                        <div className="grid-3">
+                            {cities.map((city, index) => (
+                                <div key={index} className="city-compare">
+                                    <div className="city-name">{city.name}</div>
+                                    <div className="city-aqi" style={{
+                                        color: city.aqi <= 50 ? 'var(--nature-green)' :
+                                               city.aqi <= 100 ? 'var(--warning-amber)' :
+                                               'var(--danger-red)'
+                                    }}>
+                                        {city.aqi}
+                                    </div>
+                                    <div style={{fontSize: '0.85rem', color: 'var(--text-secondary)', marginTop: '0.5rem'}}>
+                                        PM2.5: {city.pm25} µg/m³
+                                    </div>
+                                    <div className={`risk-badge ${city.status}`} style={{marginTop: '1rem', justifyContent: 'center'}}>
+                                        {city.status === 'moderate' ? '🟡 Sedang' : '🔴 Tidak Sehat'}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </>
+            );
+        }
+
+        function AstronomyTab({ astronomy }) {
+            return (
+                <>
+                    <div className="section-header">
+                        <div className="section-icon">🌌</div>
+                        Astronomi & Langit Malam
+                    </div>
+
+                    <div className="grid-2">
+                        <div className="glass-card">
+                            <div className="card-title">
+                                <span className="card-title-icon">☀️</span>
+                                Waktu Matahari
+                            </div>
+                            <div style={{display: 'flex', flexDirection: 'column', gap: '1.5rem'}}>
+                                <div style={{display: 'flex', alignItems: 'center', gap: '1rem'}}>
+                                    <div style={{fontSize: '3rem'}}>🌅</div>
+                                    <div style={{flex: 1}}>
+                                        <div style={{fontSize: '0.85rem', color: 'var(--text-secondary)'}}>Matahari Terbit</div>
+                                        <div style={{fontSize: '2rem', fontWeight: '700', fontFamily: 'Orbitron'}}>
+                                            {astronomy.sunrise}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style={{display: 'flex', alignItems: 'center', gap: '1rem'}}>
+                                    <div style={{fontSize: '3rem'}}>🌇</div>
+                                    <div style={{flex: 1}}>
+                                        <div style={{fontSize: '0.85rem', color: 'var(--text-secondary)'}}>Matahari Terbenam</div>
+                                        <div style={{fontSize: '2rem', fontWeight: '700', fontFamily: 'Orbitron'}}>
+                                            {astronomy.sunset}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="glass-card">
+                            <div className="card-title">
+                                <span className="card-title-icon">🌙</span>
+                                Waktu Bulan
+                            </div>
+                            <div style={{display: 'flex', flexDirection: 'column', gap: '1.5rem'}}>
+                                <div style={{display: 'flex', alignItems: 'center', gap: '1rem'}}>
+                                    <div style={{fontSize: '3rem'}}>🌔</div>
+                                    <div style={{flex: 1}}>
+                                        <div style={{fontSize: '0.85rem', color: 'var(--text-secondary)'}}>Bulan Terbit</div>
+                                        <div style={{fontSize: '2rem', fontWeight: '700', fontFamily: 'Orbitron'}}>
+                                            {astronomy.moonrise}
+                                        </div>
+                                    </div>
+                                </div>
+                                <div style={{display: 'flex', alignItems: 'center', gap: '1rem'}}>
+                                    <div style={{fontSize: '3rem'}}>🌘</div>
+                                    <div style={{flex: 1}}>
+                                        <div style={{fontSize: '0.85rem', color: 'var(--text-secondary)'}}>Bulan Terbenam</div>
+                                        <div style={{fontSize: '2rem', fontWeight: '700', fontFamily: 'Orbitron'}}>
+                                            {astronomy.moonset}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="glass-card">
+                        <div className="card-title">
+                            <span className="card-title-icon">🌕</span>
+                            Fase Bulan Interaktif
+                        </div>
+                        <div style={{textAlign: 'center'}}>
+                            <MoonPhaseWidget 
+                                phase={astronomy.moonPhase} 
+                                illumination={astronomy.moonIllumination}
+                                size={250}
+                            />
+                            <div style={{marginTop: '2rem'}}>
+                                <div style={{fontSize: '1.5rem', fontWeight: '700', marginBottom: '0.5rem'}}>
+                                    {astronomy.moonPhase}
+                                </div>
+                                <div style={{fontSize: '1.1rem', color: 'var(--text-secondary)'}}>
+                                    {astronomy.moonIllumination}% dari bulan terlihat
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="glass-card">
+                        <div className="card-title">
+                            <span className="card-title-icon">⭐</span>
+                            Langit Malam Virtual
+                        </div>
+                        <StarMapWidget />
+                    </div>
+                </>
+            );
+        }
+
+        function AnalysisTab({ weather, aqi }) {
+            const weeklyInsight = WeatherAnalyzer.getWeeklyInsight(weather.daily);
+            const anomalies = WeatherAnalyzer.detectAnomalies(
+                weather.current,
+                { avgTemp: 26, avgHumidity: 70 }
+            );
+
+            const recommendations = [
+                { time: 'Pagi (06:00-10:00)', activity: 'Jogging, Bersepeda', reason: 'Suhu sejuk, AQI rendah, UV moderat', icon: '🏃' },
+                { time: 'Siang (10:00-15:00)', activity: 'Hindari outdoor intens', reason: 'UV tinggi, suhu panas', icon: '⚠️' },
+                { time: 'Sore (15:00-18:00)', activity: 'Olahraga ringan', reason: 'Suhu menurun, golden hour', icon: '🚴' },
+                { time: 'Malam (18:00-22:00)', activity: 'Jalan santai', reason: 'Suhu nyaman, udara lebih sejuk', icon: '🚶' }
+            ];
+
+            const perception = WeatherAnalyzer.getHumanPerceptionIndex(
+                weather.current.temp,
+                weather.current.humidity,
+                weather.current.windSpeed,
+                weather.current.uvIndex
+            );
+
+            return (
+                <>
+                    <div className="section-header">
+                        <div className="section-icon">📊</div>
+                        Analisis & Insights Cerdas
+                    </div>
+
+                    <div className="insight-card">
+                        <div className="card-title">
+                            <span className="card-title-icon">💡</span>
+                            Insight Cuaca Mingguan
+                        </div>
+                        <div className="insight-text">
+                            {weeklyInsight}
+                        </div>
+                    </div>
+
+                    {anomalies.length > 0 && (
+                        <div className="glass-card">
+                            <div className="card-title">
+                                <span className="card-title-icon">🔍</span>
+                                Deteksi Anomali Cuaca
+                            </div>
+                            <div style={{display: 'flex', flexDirection: 'column', gap: '1rem'}}>
+                                {anomalies.map((anomaly, index) => (
+                                    <div key={index} style={{
+                                        padding: '1rem',
+                                        background: 'rgba(255, 51, 102, 0.1)',
+                                        border: '1px solid var(--danger-red)',
+                                        borderRadius: '12px',
+                                        display: 'flex',
+                                        alignItems: 'center',
+                                        gap: '1rem'
+                                    }}>
+                                        <div className="anomaly-badge">
+                                            ⚠️ {anomaly.type.toUpperCase()}
+                                        </div>
+                                        <div style={{flex: 1}}>
+                                            {anomaly.message}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="glass-card">
+                        <div className="card-title">
+                            <span className="card-title-icon">🎯</span>
+                            Rekomendasi Aktivitas Berdasarkan Waktu
+                        </div>
+                        <div className="grid-2">
+                            {recommendations.map((rec, index) => (
+                                <div key={index} style={{
+                                    padding: '1.5rem',
+                                    background: 'var(--space-blue)',
+                                    borderRadius: '12px',
+                                    border: '1px solid var(--glass-border)'
+                                }}>
+                                    <div style={{fontSize: '2.5rem', marginBottom: '1rem'}}>{rec.icon}</div>
+                                    <div style={{fontWeight: '700', fontSize: '1.1rem', marginBottom: '0.5rem'}}>
+                                        {rec.time}
+                                    </div>
+                                    <div style={{color: 'var(--cyber-blue)', fontWeight: '600', marginBottom: '0.8rem'}}>
+                                        {rec.activity}
+                                    </div>
+                                    <div style={{fontSize: '0.9rem', color: 'var(--text-secondary)', lineHeight: '1.5'}}>
+                                        {rec.reason}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="glass-card">
+                        <div className="card-title">
+                            <span className="card-title-icon">📈</span>
+                            Tren Suhu 7 Hari Terakhir
+                        </div>
+                        <WeatherChart data={weather.daily} />
+                    </div>
+
+                    <div className="glass-card">
+                        <div className="card-title">
+                            <span className="card-title-icon">😊</span>
+                            Skor Kenyamanan
+                        </div>
+                        <div style={{textAlign: 'center'}}>
+                            <div style={{
+                                width: '200px',
+                                height: '200px',
+                                margin: '2rem auto',
+                                borderRadius: '50%',
+                                background: `conic-gradient(var(--nature-green) 0deg ${(perception.comfortScore / 100) * 360}deg, var(--space-blue) 0deg)`,
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'center',
+                                position: 'relative'
+                            }}>
+                                <div style={{
+                                    width: '170px',
+                                    height: '170px',
+                                    borderRadius: '50%',
+                                    background: 'var(--space-blue)',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    alignItems: 'center',
+                                    justifyContent: 'center'
+                                }}>
+                                    <div style={{fontSize: '3rem', fontWeight: '900', fontFamily: 'Orbitron', color: 'var(--nature-green)'}}>
+                                        {perception.comfortScore}
+                                    </div>
+                                    <div style={{fontSize: '0.9rem', color: 'var(--text-secondary)'}}>
+                                        / 100
+                                    </div>
+                                </div>
+                            </div>
+                            <div style={{fontSize: '1.2rem', fontWeight: '600'}}>
+                                Tingkat Kenyamanan: {perception.comfortScore >= 70 ? 'Tinggi ✨' : perception.comfortScore >= 50 ? 'Sedang 👌' : 'Rendah 😓'}
+                            </div>
+                        </div>
+                    </div>
+                </>
+            );
+        }
+
+        function MultiLocationTab({ locations }) {
+            const [activeLocation, setActiveLocation] = useState(locations[0]);
+
+            const locationData = {
+                'Balikpapan': { temp: 28, aqi: 72, condition: '🌤️', status: 'moderate' },
+                'Jakarta': { temp: 30, aqi: 156, condition: '🌫️', status: 'unhealthy' },
+                'Surabaya': { temp: 29, aqi: 98, condition: '⛅', status: 'moderate' }
+            };
+
+            return (
+                <>
+                    <div className="section-header">
+                        <div className="section-icon">📍</div>
+                        Multi-Location Monitoring
+                    </div>
+
+                    <div className="location-tabs">
+                        {locations.map((loc, index) => (
+                            <div 
+                                key={index}
+                                className={`location-tab ${activeLocation === loc ? 'active' : ''}`}
+                                onClick={() => setActiveLocation(loc)}
+                            >
+                                📍 {loc}
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="grid-3">
+                        {locations.map((loc, index) => {
+                            const data = locationData[loc];
+                            return (
+                                <div key={index} className="glass-card" style={{
+                                    border: activeLocation === loc ? '2px solid var(--cyber-blue)' : '1px solid var(--glass-border)'
+                                }}>
+                                    <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem'}}>
+                                        <div style={{fontWeight: '700', fontSize: '1.2rem'}}>{loc}</div>
+                                        <div style={{fontSize: '2rem'}}>{data.condition}</div>
+                                    </div>
+                                    <div style={{fontSize: '2.5rem', fontWeight: '900', fontFamily: 'Orbitron', marginBottom: '0.5rem'}}>
+                                        {data.temp}°C
+                                    </div>
+                                    <div style={{display: 'flex', justifyContent: 'space-between', alignItems: 'center'}}>
+                                        <div>
+                                            <div style={{fontSize: '0.85rem', color: 'var(--text-secondary)'}}>AQI</div>
+                                            <div style={{
+                                                fontSize: '1.5rem',
+                                                fontWeight: '700',
+                                                color: data.aqi <= 50 ? 'var(--nature-green)' :
+                                                       data.aqi <= 100 ? 'var(--warning-amber)' :
+                                                       'var(--danger-red)'
+                                            }}>
+                                                {data.aqi}
+                                            </div>
+                                        </div>
+                                        <div className={`risk-badge ${data.status}`}>
+                                            {data.status === 'moderate' ? '🟡' : '🔴'}
+                                        </div>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </div>
+                </>
+            );
+        }
+
+        // ============================================
+        // REUSABLE COMPONENTS
+        // ============================================
+
+        function MoonPhaseWidget({ phase, illumination, size = 150 }) {
+            const getShadowStyle = () => {
+                const percent = illumination / 100;
+                if (illumination < 50) {
+                    return {
+                        clipPath: `ellipse(${50 - (percent * 50)}% 50% at ${50 + (percent * 50)}% 50%)`
+                    };
+                } else {
+                    return {
+                        clipPath: `ellipse(${(percent - 0.5) * 100}% 50% at ${(1 - percent) * 100}% 50%)`
+                    };
+                }
+            };
+
+            return (
+                <div className="moon-phase" style={{width: size, height: size}}>
+                    <div className="moon-shadow" style={getShadowStyle()}></div>
+                </div>
+            );
+        }
+
+        function StarMapWidget() {
+            const containerRef = useRef(null);
+
+            useEffect(() => {
+                if (containerRef.current) {
+                    containerRef.current.innerHTML = '';
+                    
+                    for (let i = 0; i < 150; i++) {
+                        const star = document.createElement('div');
+                        star.className = 'star-point';
+                        star.style.left = Math.random() * 100 + '%';
+                        star.style.top = Math.random() * 100 + '%';
+                        star.style.width = (Math.random() * 2 + 1) + 'px';
+                        star.style.height = star.style.width;
+                        containerRef.current.appendChild(star);
+                    }
+                }
+            }, []);
+
+            return (
+                <div className="star-map">
+                    <div className="constellation" ref={containerRef}></div>
+                    <div style={{
+                        position: 'absolute',
+                        top: '50%',
+                        left: '50%',
+                        transform: 'translate(-50%, -50%)',
+                        textAlign: 'center',
+                        pointerEvents: 'none'
+                    }}>
+                        <div style={{fontSize: '1.5rem', fontWeight: '700', marginBottom: '0.5rem'}}>
+                            ✨ Orion
+                        </div>
+                        <div style={{fontSize: '0.9rem', color: 'var(--text-secondary)'}}>
+                            Visible Tonight
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function WeatherChart({ data }) {
+            const canvasRef = useRef(null);
+            const chartInstanceRef = useRef(null);
+
+            useEffect(() => {
+                if (canvasRef.current) {
+                    const ctx = canvasRef.current.getContext('2d');
+                    
+                    if (chartInstanceRef.current) {
+                        chartInstanceRef.current.destroy();
+                    }
+
+                    chartInstanceRef.current = new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: data.map(d => d.day),
+                            datasets: [{
+                                label: 'Suhu Maksimal',
+                                data: data.map(d => d.high),
+                                borderColor: '#00d9ff',
+                                backgroundColor: 'rgba(0, 217, 255, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            }, {
+                                label: 'Suhu Minimal',
+                                data: data.map(d => d.low),
+                                borderColor: '#00ff88',
+                                backgroundColor: 'rgba(0, 255, 136, 0.1)',
+                                tension: 0.4,
+                                fill: true
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: {
+                                    labels: {
+                                        color: '#e8edf4',
+                                        font: {
+                                            family: 'Inter'
+                                        }
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: false,
+                                    ticks: {
+                                        color: '#8b95a8',
+                                        callback: function(value) {
+                                            return value + '°C';
+                                        }
+                                    },
+                                    grid: {
+                                        color: 'rgba(139, 149, 168, 0.1)'
+                                    }
+                                },
+                                x: {
+                                    ticks: {
+                                        color: '#8b95a8'
+                                    },
+                                    grid: {
+                                        color: 'rgba(139, 149, 168, 0.1)'
+                                    }
+                                }
+                            }
+                        }
+                    });
+                }
+
+                return () => {
+                    if (chartInstanceRef.current) {
+                        chartInstanceRef.current.destroy();
+                    }
+                };
+            }, [data]);
+
+            return (
+                <div className="chart-container">
+                    <canvas ref={canvasRef}></canvas>
+                </div>
+            );
+        }
+
+        // ============================================
+        // RENDER APP
+        // ============================================
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<SmartEarthApp />);
+    </script>
+</body>
+</html>
